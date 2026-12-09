@@ -2,8 +2,8 @@
 const chambers = [
   {name:"1ª Câmara de Direito Público", area:"Direito Público", offices:["13ª","20ª","26ª"]},
   {name:"2ª Câmara de Direito Público", area:"Direito Público", offices:["8ª","14ª","52ª"]},
-  {name:"3ª Câmara de Direito Público", area:"Direito Público", offices:["17ª","43ª","21ª"], officeStatus:{"21ª":"Convocado — a ser preenchido"}},
-  {name:"1ª Câmara de Direito Privado", area:"Direito Privado", offices:["36ª","40ª","53ª"]},
+  {name:"3ª Câmara de Direito Público", area:"Direito Público", offices:["17ª","43ª","21ª"], officeStatus:{"17ª":"Promotora de Justiça convocada — Edna Lopes Costa da Matta (titular: Dra. Maria Neves)","21ª":"Ana Cristina de Paula C. Parahyba"}},
+  {name:"1ª Câmara de Direito Privado", area:"Direito Privado", offices:["36ª","40ª","53ª"], officeStatus:{"36ª":"Promotor de Justiça convocado"}},
   {name:"2ª Câmara de Direito Privado", area:"Direito Privado", offices:["39ª","30ª","4ª"]},
   {name:"3ª Câmara de Direito Privado", area:"Direito Privado", offices:["1ª","38ª","51ª"]},
   {name:"4ª Câmara de Direito Privado", area:"Direito Privado", offices:["46ª","57ª","56ª"]},
