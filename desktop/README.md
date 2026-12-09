@@ -1,61 +1,55 @@
-# Aplicativo Windows — Escala TJCE 9.0
+# Aplicativo Windows autônomo — Escala TJCE 9.1
 
-O diretório `desktop/` contém o cliente Windows institucional da **Escala TJCE – Procuradorias Cíveis**.
+O diretório `desktop/` contém a versão Windows **autônoma** da **Escala TJCE – Procuradorias Cíveis**.
 
-O aplicativo é uma interface desktop para a mesma aplicação web institucional. Ele **não duplica a base de dados**: utiliza o mesmo backend FastAPI, o mesmo PostgreSQL, os mesmos usuários e a mesma auditoria.
+## Como funciona
 
-## Experiência do usuário
+A aplicação da Área Cível é incorporada ao próprio instalador. Depois da instalação:
 
-Depois de instalado, o usuário abre **Escala TJCE - Procuradorias Cíveis** pelo Menu Iniciar ou pelo atalho da Área de Trabalho.
+- não precisa de internet;
+- não precisa de intranet;
+- não precisa de servidor FastAPI;
+- não precisa de PostgreSQL;
+- não pede endereço de servidor;
+- abre diretamente pela Área de Trabalho ou Menu Iniciar.
 
-O usuário final **não precisa informar endereço de servidor**. O endereço HTTPS é gravado no pacote durante a geração do instalador pela TI.
+Os dados são mantidos localmente pelo perfil do aplicativo no Windows. A versão autônoma é indicada para uso individual ou em uma única estação responsável pela escala.
 
-Se um pacote de produção for gerado sem endereço institucional, o aplicativo bloqueia a configuração manual e orienta o usuário a solicitar um instalador correto à TI.
+## Importante sobre sincronização
 
-## Gerar o instalador pela GitHub Actions
+Por ser autônoma, esta versão **não sincroniza automaticamente** dados entre computadores. Se a unidade precisar de acesso simultâneo por vários usuários, a versão institucional cliente-servidor continua sendo a arquitetura adequada.
 
-O workflow `.github/workflows/desktop-windows.yml` gera dois pacotes x64:
+A aplicação local já permite exportar dados da escala em CSV. Recomenda-se manter cópias periódicas dos arquivos exportados.
 
-- `.exe` — instalador NSIS por usuário;
-- `.msi` — pacote MSI para implantação institucional.
+## Conteúdo incorporado
 
-A TI deve cadastrar no repositório a variável de Actions:
+O instalador empacota os arquivos de `area-civel/` diretamente nos recursos do aplicativo:
 
-`ESCALA_TJCE_SERVER_URL=https://endereco-real-da-intranet/`
+- `index.html`;
+- `app.js`;
+- `styles.css`;
+- `mpce-logo.svg`.
 
-O workflow também pode ser executado manualmente informando `server_url`.
+Nenhum conteúdo principal é carregado da internet.
 
-A geração é interrompida se o endereço estiver vazio ou se não usar HTTPS.
+## Gerar os instaladores
 
-## Build local para desenvolvimento
-
-Em desenvolvimento, é permitido informar manualmente um endereço para teste:
+No Windows:
 
 ```powershell
 cd desktop
 npm install
-npm start
-```
-
-Para empacotar localmente, preencha `desktop/app-config.json` com um endereço HTTPS válido e execute:
-
-```powershell
 npm run check
 npm run dist:win
 ```
 
-Os arquivos serão gravados em `desktop/dist/`.
+São produzidos:
 
-## Segurança
+- instalador `.exe` (NSIS);
+- pacote `.msi`.
 
-O cliente:
+## GitHub Actions
 
-- mantém `nodeIntegration` desabilitado;
-- usa `contextIsolation` e sandbox;
-- nega solicitações de permissão do Chromium;
-- impede navegação da janela principal para outra origem;
-- abre links HTTPS externos no navegador padrão;
-- não aceita URL com usuário, senha ou fragmento embutidos;
-- não desabilita validação TLS.
+O workflow `.github/workflows/desktop-windows.yml` gera automaticamente os dois instaladores em Windows e publica um artefato temporário para download.
 
-Antes da distribuição institucional, a TI deve testar, assinar digitalmente o instalador conforme a política do MPCE e validar o endereço de produção.
+Antes de distribuição institucional, recomenda-se assinatura digital do instalador e homologação pela TI.
