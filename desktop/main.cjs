@@ -1,44 +1,76 @@
-const {app,BrowserWindow,ipcMain,session}=require("electron");
-const fs=require("node:fs");
-const path=require("node:path");
+const {app, BrowserWindow, session, shell} = require("electron");
+const path = require("node:path");
+const fs = require("node:fs");
 
-let window;
-const settingsPath=()=>path.join(app.getPath("userData"),"settings.json");
-function configuredUrl(){
-  try{return JSON.parse(fs.readFileSync(settingsPath(),"utf8")).url}catch{return ""}
+let mainWindow;
+
+function localAppPath() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, "area-civel", "index.html");
+  }
+  return path.join(__dirname, "..", "area-civel", "index.html");
 }
-function validUrl(value){
-  try{
-    const url=new URL(value);
-    if(url.username||url.password||url.hash)return false;
-    return url.protocol==="https:" || (url.protocol==="http:"&&["localhost","127.0.0.1"].includes(url.hostname));
-  }catch{return false}
+
+function isInsideLocalApp(target) {
+  try {
+    const localRoot = path.resolve(path.dirname(localAppPath()));
+    const filePath = path.resolve(new URL(target).pathname.replace(/^\//, ""));
+    return filePath.startsWith(localRoot);
+  } catch {
+    return false;
+  }
 }
-function openApp(value){
-  if(!validUrl(value)){window.loadFile("setup.html");return}
-  const target=new URL(value);
-  window.webContents.setWindowOpenHandler(()=>({action:"deny"}));
-  window.webContents.on("will-navigate",(event,destination)=>{
-    if(new URL(destination).origin!==target.origin)event.preventDefault();
+
+function openLocalApplication() {
+  const indexPath = localAppPath();
+
+  if (!fs.existsSync(indexPath)) {
+    mainWindow.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(
+      "<h1>Escala TJCE</h1><p>Os arquivos locais da aplicação não foram encontrados. Reinstale o aplicativo.</p>"
+    ));
+    return;
+  }
+
+  mainWindow.webContents.setWindowOpenHandler(({url}) => {
+    try {
+      const destination = new URL(url);
+      if (destination.protocol === "https:") shell.openExternal(destination.toString());
+    } catch {
+      // Mantém bloqueado.
+    }
+    return {action: "deny"};
   });
-  window.loadURL(target.toString());
+
+  mainWindow.webContents.on("will-navigate", (event, destination) => {
+    if (destination.startsWith("file:") && isInsideLocalApp(destination)) return;
+    event.preventDefault();
+  });
+
+  mainWindow.loadFile(indexPath);
 }
-app.whenReady().then(()=>{
-  session.defaultSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false));
-  window=new BrowserWindow({
-    width:1400,height:900,minWidth:900,minHeight:650,
-    webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,preload:path.join(__dirname,"preload.cjs")}
+
+app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
+
+  mainWindow = new BrowserWindow({
+    title: "Escala TJCE - Procuradorias Cíveis",
+    width: 1440,
+    height: 920,
+    minWidth: 1000,
+    minHeight: 700,
+    backgroundColor: "#f5f7fa",
+    autoHideMenuBar: true,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true
+    }
   });
-  window.setMenuBarVisibility(false);
-  openApp(configuredUrl());
-  ipcMain.handle("configure-url",async(event,value)=>{
-    if(event.senderFrame.url!==require("node:url").pathToFileURL(path.join(__dirname,"setup.html")).href)return {ok:false,error:"Origem inválida."};
-    if(!validUrl(value))return {ok:false,error:"Informe um endereço HTTPS da intranet (ou localhost para teste)."};
-    fs.writeFileSync(settingsPath(),JSON.stringify({url:new URL(value).toString()}),"utf8");
-    openApp(value);
-    return {ok:true};
-  });
-  ipcMain.handle("current-url",event=>event.senderFrame.url===require("node:url").pathToFileURL(path.join(__dirname,"setup.html")).href?configuredUrl():"");
+
+  mainWindow.setMenuBarVisibility(false);
+  openLocalApplication();
 });
-app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
 
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});

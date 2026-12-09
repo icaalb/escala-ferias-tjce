@@ -1,36 +1,47 @@
-name: Gerar instalador Windows 8.1
+name: Gerar aplicativo Windows autonomo 9.1
 
 on:
   push:
     branches: [main]
     paths:
       - "desktop/**"
-      - "windows/escala-tjce.ico"
+      - "area-civel/**"
       - ".github/workflows/desktop-windows.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   installer:
     runs-on: windows-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Instalar dependências
+
+      - name: Instalar dependencias
         working-directory: desktop
         run: npm install
+
       - name: Verificar JavaScript
         run: |
-          node --check frontend/app.js
+          node --check area-civel/app.js
           node --check desktop/main.cjs
-          node --check desktop/preload.cjs
-      - name: Gerar instalador por usuário
+
+      - name: Gerar instaladores autonomos EXE e MSI
         working-directory: desktop
         run: npm run dist:win
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Escala-TJCE-Area-Civel-8.1-Windows
-          path: desktop/dist/Instalar-Escala-TJCE-Area-Civel-8.1.exe
-          if-no-files-found: error
 
+      - name: Publicar artefatos do Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: Escala-TJCE-Procuradorias-Civeis-9.1-Autonomo-Windows
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.msi
+          if-no-files-found: error
+          retention-days: 30

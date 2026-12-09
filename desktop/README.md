@@ -1,18 +1,55 @@
-# Cliente Windows da versão unificada 8.1
+# Aplicativo Windows autônomo — Escala TJCE 9.1
 
-Este cliente abre a aplicação da intranet em uma janela própria do Electron, sem depender de Edge ou Chrome instalados. Usa o mesmo servidor, a mesma base PostgreSQL e o mesmo login da versão web. **Não é um aplicativo offline.**
+O diretório `desktop/` contém a versão Windows **autônoma** da **Escala TJCE – Procuradorias Cíveis**.
 
-Após a TI publicar o sistema e informar seu endereço HTTPS, o usuário informa esse endereço na primeira abertura. O instalador é configurado para instalação por usuário, sem elevação administrativa, e para criar atalho na área de trabalho.
+## Como funciona
 
-Para gerar o instalador em ambiente de desenvolvimento Windows com Node.js:
+A aplicação da Área Cível é incorporada ao próprio instalador. Depois da instalação:
+
+- não precisa de internet;
+- não precisa de intranet;
+- não precisa de servidor FastAPI;
+- não precisa de PostgreSQL;
+- não pede endereço de servidor;
+- abre diretamente pela Área de Trabalho ou Menu Iniciar.
+
+Os dados são mantidos localmente pelo perfil do aplicativo no Windows. A versão autônoma é indicada para uso individual ou em uma única estação responsável pela escala.
+
+## Importante sobre sincronização
+
+Por ser autônoma, esta versão **não sincroniza automaticamente** dados entre computadores. Se a unidade precisar de acesso simultâneo por vários usuários, a versão institucional cliente-servidor continua sendo a arquitetura adequada.
+
+A aplicação local já permite exportar dados da escala em CSV. Recomenda-se manter cópias periódicas dos arquivos exportados.
+
+## Conteúdo incorporado
+
+O instalador empacota os arquivos de `area-civel/` diretamente nos recursos do aplicativo:
+
+- `index.html`;
+- `app.js`;
+- `styles.css`;
+- `mpce-logo.svg`.
+
+Nenhum conteúdo principal é carregado da internet.
+
+## Gerar os instaladores
+
+No Windows:
 
 ```powershell
 cd desktop
 npm install
+npm run check
 npm run dist:win
 ```
 
-O arquivo resultante estará em `desktop/dist/`. A TI deve testar, assinar o instalador conforme sua política e homologar o endereço antes de distribuí-lo. O código-fonte publicado aqui não é, por si só, um `.exe` pronto.
+São produzidos:
 
-O fluxo automatizado em `.github/workflows/desktop-windows.yml` também gera um artefato de instalador na aba **Actions** do GitHub. Artefatos são temporários; a TI deve baixá-lo, testá-lo e publicá-lo no canal institucional aprovado. Não substitua o pacote antigo da versão estática pelo novo sem migração e homologação.
+- instalador `.exe` (NSIS);
+- pacote `.msi`.
 
+## GitHub Actions
+
+O workflow `.github/workflows/desktop-windows.yml` gera automaticamente os dois instaladores em Windows e publica um artefato temporário para download.
+
+Antes de distribuição institucional, recomenda-se assinatura digital do instalador e homologação pela TI.
