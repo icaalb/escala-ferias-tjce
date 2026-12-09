@@ -1,6 +1,6 @@
-const {contextBridge,ipcRenderer}=require("electron");
-contextBridge.exposeInMainWorld("setup",{
-  currentUrl:()=>ipcRenderer.invoke("current-url"),
-  configureUrl:value=>ipcRenderer.invoke("configure-url",value)
-});
+const {contextBridge, ipcRenderer} = require("electron");
 
+contextBridge.exposeInMainWorld("setup", {
+  status: () => ipcRenderer.invoke("configuration-status"),
+  configureUrl: value => ipcRenderer.invoke("configure-url", value)
+});
