@@ -4,16 +4,16 @@ Sistema institucional para gestão de férias das Procuradorias de Justiça com 
 
 ## Versão atual
 
-**8.1 — versão unificada da Área Cível para intranet e Windows**
+**9.1 — aplicativo Windows autônomo + versão institucional em servidor**
 
-A versão 8.1 usa uma única API e um único banco PostgreSQL para a interface da intranet e o cliente Windows. Os painéis da Área Cível — geral, por Câmara, conflitos, cobertura, calendário, escala consolidada, férias, sessões, substituições, usuários e auditoria — estão na interface `frontend/`. O cliente Windows abre essa interface em janela própria e não depende de Edge ou Chrome instalados.
+A versão 9.1 acrescenta um aplicativo Windows autônomo que incorpora a aplicação da Área Cível no próprio instalador. Ele funciona sem internet, intranet, FastAPI ou PostgreSQL e mantém os dados localmente no perfil do aplicativo. A arquitetura institucional `frontend/` + `backend/` continua disponível quando houver necessidade de acesso multiusuário, banco central e auditoria compartilhada.
 
 ## Estrutura do repositório
 
 ```text
 .
 ├── frontend/                 # interface institucional conectada à API
-├── desktop/                  # cliente Electron para Windows; mesmo servidor e banco
+├── desktop/                  # aplicativo Electron autônomo para Windows
 ├── backend/                  # FastAPI, autenticação e regras de negócio
 │   └── app/
 ├── database/                 # documentação do esquema
@@ -29,7 +29,7 @@ A versão 8.1 usa uma única API e um único banco PostgreSQL para a interface d
 └── styles.css                # protótipo legado 7.x
 ```
 
-> Os arquivos da raiz e `area-civel/` foram mantidos como referências legadas; não são a versão institucional unificada. Para implantação, use `frontend/` + `backend/` com `docker-compose.yml`. O cliente Windows em `desktop/` acessa esse mesmo servidor. Não publique `area-civel/index.html` como se fosse a versão 8.1.
+> A pasta `area-civel/` é a aplicação local incorporada ao instalador Windows 9.1. Para implantação institucional multiusuário, use `frontend/` + `backend/` com `docker-compose.yml`.
 
 ## Funcionalidades institucionais
 
@@ -62,12 +62,14 @@ A versão 8.1 usa uma única API e um único banco PostgreSQL para a interface d
 - 1ª Câmara de Direito Público: 13ª, 20ª e 26ª Procuradorias
 - 2ª Câmara de Direito Público: 8ª, 14ª e 52ª Procuradorias
 - 3ª Câmara de Direito Público: 17ª, 43ª e 21ª Procuradorias
-  - 21ª Procuradoria: convocado — a ser preenchido
+  - 17ª Procuradoria: Promotora de Justiça convocada Edna Lopes Costa da Matta (titular: Dra. Maria Neves)
+  - 21ª Procuradoria: Ana Cristina de Paula C. Parahyba
 - Seção de Direito Público: rodízio com todas as Procuradorias de Direito Público
 
 ### Direito Privado
 
 - 1ª Câmara de Direito Privado: 36ª, 40ª e 53ª Procuradorias
+  - 36ª Procuradoria: Promotor de Justiça convocado enquanto perdurar o afastamento da titular
 - 2ª Câmara de Direito Privado: 39ª, 30ª e 4ª Procuradorias
 - 3ª Câmara de Direito Privado: 1ª, 38ª e 51ª Procuradorias
 - 4ª Câmara de Direito Privado: 46ª, 57ª e 56ª Procuradorias
@@ -133,7 +135,7 @@ Os dados anteriormente salvos no navegador pela versão estática `area-civel/` 
 
 ## Cliente Windows
 
-O código do aplicativo independente do navegador está em [`desktop/`](desktop/README.md). O instalador `.exe` precisa ser gerado e homologado em um ambiente Windows de desenvolvimento; publicar estes arquivos-fonte no GitHub não instala automaticamente o aplicativo no computador. Após a instalação, informe o endereço HTTPS real da intranet. O cliente exige conexão com o servidor e as mesmas credenciais da versão web.
+O aplicativo autônomo está em [`desktop/`](desktop/README.md). O instalador `.exe`/`.msi` incorpora os arquivos de `area-civel/` e funciona sem servidor ou internet. Os dados ficam locais no computador; por isso, esta modalidade não sincroniza automaticamente entre estações.
 
 Para alterações futuras de estrutura do banco, recomenda-se adotar migrations versionadas com Alembic.
 
