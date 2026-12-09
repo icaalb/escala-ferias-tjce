@@ -1,17 +1,13 @@
-name: Gerar aplicativo Windows 9.0
+name: Gerar aplicativo Windows autonomo 9.1
 
 on:
   push:
     branches: [main]
     paths:
       - "desktop/**"
+      - "area-civel/**"
       - ".github/workflows/desktop-windows.yml"
   workflow_dispatch:
-    inputs:
-      server_url:
-        description: "Endereco HTTPS da intranet (opcional se a variavel ESCALA_TJCE_SERVER_URL estiver cadastrada)"
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -19,8 +15,6 @@ permissions:
 jobs:
   installer:
     runs-on: windows-latest
-    env:
-      SERVER_URL: ${{ inputs.server_url || vars.ESCALA_TJCE_SERVER_URL }}
 
     steps:
       - uses: actions/checkout@v4
@@ -29,42 +23,23 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validar e incorporar endereco institucional
-        shell: pwsh
-        run: |
-          if ([string]::IsNullOrWhiteSpace($env:SERVER_URL)) {
-            throw "Defina a variavel ESCALA_TJCE_SERVER_URL no repositorio ou informe server_url ao executar manualmente."
-          }
-
-          try {
-            $uri = [System.Uri]::new($env:SERVER_URL)
-          } catch {
-            throw "ESCALA_TJCE_SERVER_URL nao e uma URL valida."
-          }
-
-          if ($uri.Scheme -ne "https") {
-            throw "O instalador institucional exige endereco HTTPS."
-          }
-
-          $config = @{ serverUrl = $uri.AbsoluteUri } | ConvertTo-Json -Compress
-          Set-Content -Path "desktop/app-config.json" -Value $config -Encoding UTF8
-
       - name: Instalar dependencias
         working-directory: desktop
         run: npm install
 
       - name: Verificar JavaScript
-        working-directory: desktop
-        run: npm run check
+        run: |
+          node --check area-civel/app.js
+          node --check desktop/main.cjs
 
-      - name: Gerar instaladores EXE e MSI
+      - name: Gerar instaladores autonomos EXE e MSI
         working-directory: desktop
         run: npm run dist:win
 
       - name: Publicar artefatos do Windows
         uses: actions/upload-artifact@v4
         with:
-          name: Escala-TJCE-Procuradorias-Civeis-9.0-Windows
+          name: Escala-TJCE-Procuradorias-Civeis-9.1-Autonomo-Windows
           path: |
             desktop/dist/*.exe
             desktop/dist/*.msi
