@@ -1,12 +1,12 @@
 {
   "name": "escala-tjce-procuradorias-civeis-desktop",
-  "version": "9.0.0",
+  "version": "9.1.0",
   "private": true,
-  "description": "Cliente Windows institucional da Escala TJCE - Procuradorias Civeis",
+  "description": "Aplicativo Windows autonomo da Escala TJCE - Procuradorias Civeis",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.cjs && node --check preload.cjs",
+    "check": "node --check main.cjs",
     "dist:win": "electron-builder --win nsis msi --x64"
   },
   "devDependencies": {
@@ -18,11 +18,20 @@
     "productName": "Escala TJCE - Procuradorias Civeis",
     "files": [
       "main.cjs",
-      "preload.cjs",
-      "setup.html",
-      "app-config.json",
       "icon.png",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../area-civel",
+        "to": "area-civel",
+        "filter": [
+          "index.html",
+          "app.js",
+          "styles.css",
+          "mpce-logo.svg"
+        ]
+      }
     ],
     "directories": {
       "output": "dist"
